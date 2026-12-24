@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+.pytest_cache/
+
+# Capture files, darktable sidecars and generated media
+*.[aA][rR][wW]
+*.[xX][mM][pP]
+*.[tT][iI][fF]
+*.[tT][iI][fF][fF]
+*.[jJ][pP][gG]
+*.[jJ][pP][eE][gG]
+*.[pP][nN][gG]
+*.npz
+frames.csv
+Moon_results*/
+Moon_cache/
+cache/
+
+# Local tools
+.DS_Store
+Thumbs.db
+.env
