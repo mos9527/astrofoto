@@ -1,0 +1,40 @@
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "astrofoto"
+version = "0.1.0"
+description = "Astrophotography tools for handheld lunar imaging · 月面配准、选帧与堆栈"
+readme = "README.md"
+requires-python = ">=3.11,<3.15"
+authors = [{ name = "mos9527" }]
+keywords = ["astrophotography", "moon", "stacking", "lucky-imaging", "darktable"]
+classifiers = [
+    "Environment :: Console",
+    "Natural Language :: Chinese (Simplified)",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Astronomy",
+    "Topic :: Multimedia :: Graphics :: Graphics Conversion",
+]
+dependencies = [
+    "numpy>=2.0,<3",
+    "opencv-python-headless>=4.10,<6",
+    "pillow>=10.3",
+    "tifffile>=2024.1",
+]
+
+[project.urls]
+Repository = "https://github.com/mos9527/astrofoto"
+Issues = "https://github.com/mos9527/astrofoto/issues"
+Changelog = "https://github.com/mos9527/astrofoto/releases"
+
+[project.scripts]
+astrofoto = "astrofoto.cli:main"
+
+[tool.uv.build-backend]
+source-include = ["tests/**/*.py"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

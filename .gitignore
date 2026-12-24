@@ -4,6 +4,9 @@ __pycache__/
 .venv/
 .ruff_cache/
 .pytest_cache/
+dist/
+build/
+*.egg-info/
 
 # Capture files, darktable sidecars and generated media
 *.[aA][rR][wW]
