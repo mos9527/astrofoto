@@ -20,7 +20,7 @@ Stacks N RAW shots of The Moon and optionally enhances the details in post, incl
 
 ![moonstack](./images/moonstack.png)
 
-*Image: `moonstack` output, taken with Sony A7V + Tamron 150-500mm F5-6.7 Di III VC VXD at 443mm, F6.3，1/1000 shutter with 7 stacked source RAWs*
+*Image: `moonstack` output, taken with Sony A7V + Tamron 150-500mm F5-6.7 Di III VC VXD at 443mm, F6.3, 1/1000 shutter with 7 stacked source RAWs*
 
 Use the command line for more information.
 ```bash
@@ -29,5 +29,5 @@ astrofoto moonstack --help
 
 #### Notes
 - Avoid motion blurs and over exposure. Use a **HIGH** shutter speed and just enough ISO
-- Shoot in **BURST** mode if you don't trust your hands *(Note: I do not)*
-- ...And yes, you can do this handheld. This script is quite forgiving and will cherry-pick good source pics for you.
+- ...And yes, you can do this handheld. Shoot in **BURST** mode if you don't trust your hands.
+- This script is quite forgiving with the source images, but *do* cherry pick your shots for best results!

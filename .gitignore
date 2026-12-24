@@ -21,6 +21,7 @@ frames.csv
 Moon_results*/
 Moon_cache/
 cache/
+!images/**
 
 # Local tools
 .DS_Store
