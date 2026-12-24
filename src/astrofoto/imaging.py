@@ -74,4 +74,4 @@ def write16(path, a):
     with tif.TiffFile(path) as t:
         p = t.pages[0]
         if p.dtype != np.uint16 or p.shape != a.shape or 34675 not in p.tags:
-            raise ValueError(f"16 位 TIFF 校验失败，{path}")
+            raise ValueError(f"16-bit TIFF validation failed: {path}")

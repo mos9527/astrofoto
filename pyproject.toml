@@ -4,15 +4,15 @@ build-backend = "uv_build"
 
 [project]
 name = "astrofoto"
-version = "0.1.0"
-description = "Astrophotography tools for handheld lunar imaging · 月面配准、选帧与堆栈"
+version = "0.2.0"
+description = "Align, select and stack handheld lunar photographs from Sony ARW bursts"
 readme = "README.md"
 requires-python = ">=3.11,<3.15"
 authors = [{ name = "mos9527" }]
 keywords = ["astrophotography", "moon", "stacking", "lucky-imaging", "darktable"]
 classifiers = [
     "Environment :: Console",
-    "Natural Language :: Chinese (Simplified)",
+    "Natural Language :: English",
     "Programming Language :: Python :: 3",
     "Topic :: Scientific/Engineering :: Astronomy",
     "Topic :: Multimedia :: Graphics :: Graphics Conversion",
@@ -33,7 +33,7 @@ Changelog = "https://github.com/mos9527/astrofoto/releases"
 astrofoto = "astrofoto.cli:main"
 
 [tool.uv.build-backend]
-source-include = ["tests/**/*.py"]
+source-include = ["DEVELOPER.md", "tests/**/*.py"]
 
 [tool.ruff]
 line-length = 100

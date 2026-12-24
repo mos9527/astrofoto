@@ -35,7 +35,7 @@ jobs:
           enable-cache: false
       - run: uv sync --locked
       - run: uv run --locked python -m unittest discover -s tests -v
-      - run: uv run --locked astrofoto stack --help
+      - run: uv run --locked astrofoto moonstack --help
       - run: uv run --locked python -m astrofoto --version
 
   build:
@@ -63,7 +63,7 @@ jobs:
           uv tool install dist/*.whl
           cli="$(uv tool dir --bin)/astrofoto"
           test "$("$cli" --version)" = "astrofoto $(uv version --short)"
-          "$cli" stack --help
+          "$cli" moonstack --help
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: distributions

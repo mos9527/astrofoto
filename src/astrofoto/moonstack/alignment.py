@@ -16,16 +16,18 @@ def disc(tiff):
         (tiny > level).astype("uint8"), cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE
     )
     if not contours or max(map(cv.contourArea, contours)) <= 0:
-        raise ValueError(f"{tiff.name} 中没有检测到明亮月盘")
+        raise ValueError(f"No bright lunar disc detected in {tiff.name}")
     region = max(contours, key=cv.contourArea)
     m = cv.moments(region)
     x, y = [round(6 * m[k] / m["m00"]) for k in ("m10", "m01")]
     radius = (m["m00"] / np.pi) ** 0.5 * 6
     if radius < 90 or radius > 1150:
-        raise ValueError(f"{tiff.name} 需要半径在 90 至 1150 像素之间的完整月盘")
+        raise ValueError(
+            f"{tiff.name} must show the entire lunar disc with a radius of 90 to 1150 pixels"
+        )
     pad = int(1.23 * radius)
     if min(x, y, a.shape[1] - x, a.shape[0] - y) < pad:
-        raise ValueError(f"{tiff.name} 中月亮太靠近边缘，请移除该帧")
+        raise ValueError(f"The Moon is too close to the edge in {tiff.name}. Remove this frame")
     cut = blur(a[y - pad : y + pad, x - pad : x + pad, 1].astype(F), 1.65)
     # Each radial spoke finds the steepest negative gradient near the limb.
     ang = np.linspace(0, 2 * np.pi, 720, endpoint=False, dtype=F)[:, None]
@@ -39,7 +41,9 @@ def disc(tiff):
         fit = np.linalg.lstsq(mat[use], limb[use], rcond=None)[0]
         use = np.abs(limb - mat @ fit) < max(5.0, 0.023 * radius)
         if use.sum() < len(ang) // 2:
-            raise ValueError(f"{tiff.name} 的月缘不完整，请检查云层、裁切或曝光")
+            raise ValueError(
+                f"Incomplete lunar limb in {tiff.name}. Check for clouds, cropping or overexposure"
+            )
     return x + fit[0], y + fit[1], fit[2]
 
 
@@ -78,7 +82,9 @@ def map_disc(ref, mov, radius, side):
     k = len(ref) // 2
     dx, dy, score = offset(ref, mov, k, k, int(0.62 * radius), 22)
     if score < 0.15:
-        raise ValueError(f"配准相关性过低（{score:.2f}），请检查组内是否混入其他照片")
+        raise ValueError(
+            f"Low alignment correlation ({score:.2f}). Check that all frames belong to one burst"
+        )
     step = max(28, round(radius / 5.6))
     half = round(step * 0.90)
     grid = np.arange(-5, 6) * step
@@ -91,7 +97,7 @@ def map_disc(ref, mov, radius, side):
             if q > 0.18 and np.hypot(tx - dx, ty - dy) < 7:
                 points.append((x, y, tx, ty, q))
     if len(points) < 8:
-        raise ValueError("月面共同特征不足，无法配准")
+        raise ValueError("Too few matching lunar features to align the frames")
     px, py, du, dv, conf = np.array(points).T
     # Weighted least squares for translation, small angle and scale about the disc centre.
     C = np.stack([np.ones_like(px), np.zeros_like(px), px, -py], axis=1)
@@ -134,7 +140,9 @@ def prepare(files):
     centers = [disc(f) for f in files]
     r = float(np.median([c[2] for c in centers]))
     if max(abs(c[2] - r) for c in centers) > 0.025 * r:
-        raise ValueError("组内月盘尺寸差异过大，请检查焦距、遮挡和误检")
+        raise ValueError(
+            "Lunar disc sizes vary too much. Check focal length, obstructions and disc detection"
+        )
     side = max(1536, int(np.ceil(3.2 * r / 64)) * 64)
     n = int(np.ceil((2 * r + 96) / 64)) * 64
     # Trim excess sky when a handheld burst is off-centre. Keep the sky measurement ring.
@@ -144,8 +152,8 @@ def prepare(files):
         border = min(round(cx), w - round(cx), round(cy), h - round(cy))
         side = min(side, 64 * (border // 32))
         if side < max(n, 528, 2.65 * r):
-            raise ValueError(f"{path.name} 中月盘离边缘太近，请移除该帧")
-    print(f"月盘直径约 {2 * r:.1f} 像素，正在配准 {len(files)} 帧", flush=True)
+            raise ValueError(f"The Moon is too close to the edge in {path.name}. Remove this frame")
+    print(f"Aligning {len(files)} frames (lunar diameter about {2 * r:.1f} px)", flush=True)
     grey = [lum(crop(f, c, n)) for f, c in zip(files, centers)]
     feats = [feature(g, r) for g in grey]
     k = n // 2
@@ -155,10 +163,10 @@ def prepare(files):
     for f in feats:
         dx, dy, q = offset(feats[0], f, k, k, int(0.62 * r), 22)
         if q < 0.14:
-            raise ValueError("初次配准失败，请检查是否属于同一组连拍")
+            raise ValueError("Initial alignment failed. Check that all frames belong to one burst")
         targets.append(remap(f, x + dx, y + dy, cv.INTER_CUBIC))
     ref = np.mean(targets, axis=0)
-    print("正在评估月面细节和配准质量", flush=True)
+    print("Assessing lunar detail and alignment quality", flush=True)
     stats, aligned = [], []
     for g, f in zip(grey, feats):
         mx, my, info = map_disc(ref, f, r, n)
@@ -169,12 +177,12 @@ def prepare(files):
     mask = np.hypot(x - k, y - k) < r * 0.89
     med = np.array([np.median(a[mask]) for a in aligned])
     if np.any(med <= 0) or not np.isfinite(med).all():
-        raise ValueError("无法归一化月面亮度，请检查曝光")
+        raise ValueError("Cannot normalize lunar brightness. Check the exposure")
     band = np.array([((blur(a, 0.82) - blur(a, 2.85)) / m)[mask] for a, m in zip(aligned, med)])
     total = band.sum(axis=0)
     sharp = np.array([float(np.dot(b, total - b)) for b in band])
     if not np.isfinite(sharp).all() or sharp.max() <= 0:
-        raise ValueError("组内共同月面细节不足")
+        raise ValueError("The frames share too little lunar detail to rank them")
     sharp = np.maximum(sharp / sharp.max(), 0)
     return centers, r, side, ref, feats, stats, med, sharp, aligned
 

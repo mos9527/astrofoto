@@ -51,4 +51,4 @@ jobs:
           gh release create "$GITHUB_REF_NAME" dist/*.whl dist/*.tar.gz \
             --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
             --title "astrofoto $GITHUB_REF_NAME" \
-            --notes "安装命令 \`uv tool install astrofoto==${GITHUB_REF_NAME#v}\`"
+            --notes "Install with \`uv tool install astrofoto==${GITHUB_REF_NAME#v}\`"

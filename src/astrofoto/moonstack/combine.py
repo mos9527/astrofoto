@@ -10,14 +10,17 @@ def stack_burst(files, iso, cutoff=None, *, sources=None):
     """Align and stack developed, uncompressed RGB16 sRGB TIFFs in capture order."""
     sources = files if sources is None else sources
     if len(files) < 3 or len(files) != len(sources):
-        raise ValueError("至少需要 3 张 TIFF，且来源文件数量须一致")
+        raise ValueError("Provide at least 3 TIFFs and one source name per TIFF")
     centers, r, side, ref, feats, stats, med, sharp, aligned = prepare(files)
     # The high ISO burst benefits from keeping more frames.
     cutoff = (0.70 if iso >= 6400 else 0.82) if cutoff is None else cutoff
     scatter = np.array([row[-1] for row in stats])
     accepted = (sharp >= cutoff) & (scatter <= 1.30)
     if accepted.sum() < 3:
-        print("通过阈值的帧少于 3 张，补入综合评分靠前的帧，请核对 frames.csv")
+        print(
+            "Fewer than 3 frames passed the filters. Including the top 3 by combined score. "
+            "Check the frame weights in frames.csv."
+        )
         candidates = np.argsort(sharp / (1 + 0.2 * scatter))[::-1]
         accepted[candidates[: min(3, len(files))]] = True
     weight = accepted * sharp**2.5 / (1 + 0.20 * scatter**2)
@@ -25,9 +28,7 @@ def stack_burst(files, iso, cutoff=None, *, sources=None):
     best = int(np.argmax(sharp * accepted))
     single = crop(files[best], centers[best], side)
     print(
-        "参照",
-        sources[best].name,
-        "  入选帧及权重",
+        f"Best frame: {sources[best].name}  Selected frames and weights:",
         ", ".join(f"{f.stem} ({w * 100:.1f}%)" for f, w in zip(sources, weight) if w),
         flush=True,
     )

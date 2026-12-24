@@ -78,7 +78,7 @@ def portrait(path, center, render, radius):
     px, py = x - left, y - top
     n = len(render)
     if min(w - px, px, py, h - py) < n // 2:
-        raise ValueError("参照帧的月盘离边缘太近，无法完成竖幅构图")
+        raise ValueError("The Moon is too close to the edge of the best frame for a portrait crop")
     # Denoise only the outer low-frequency sky of this second rendition.
     source = frame[top : top + h, left : left + w]
     small = cv.resize(source, (w // 4, h // 4), interpolation=cv.INTER_AREA).astype(F) / 65535

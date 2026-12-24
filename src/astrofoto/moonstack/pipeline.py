@@ -21,7 +21,7 @@ def run_group(
     strength: float = 1.0,
     make_portrait: bool = True,
 ) -> None:
-    """Develop one validated burst and save its stack, previews, diagnostics and optional portrait."""
+    """Develop a burst and save its stack, previews, diagnostics and optional portrait."""
     paths, settings = batch.paths, batch.settings
     files = decode(paths, cache, darktable)
     iso = settings.iso
@@ -59,16 +59,16 @@ def run_group(
         )
         wr.writerows(data["info"])
     s0, s1 = [sky_noise(data[k], r) for k in ("single", "stack")]
-    print(f"背景高频波动（0–255 标度） {s0:.3f} -> {s1:.3f}", flush=True)
+    print(f"High-frequency sky variation (0-255 scale): {s0:.3f} -> {s1:.3f}", flush=True)
     if iso >= 6400 and make_portrait:
         try:
             wide = portrait(files[best], data["centers"][best], result, r)
         except ValueError as exc:
-            print(f"已保留堆栈，跳过竖幅合成。{exc}")
+            print(f"Stack saved to {target}. Skipping portrait. {exc}")
             return
         filename = "portrait_sky_" + name
         write16(target / (filename + ".tif"), wide)
         pil_image(wide).save(
             target / (filename + ".jpg"), quality=96, subsampling=0, icc_profile=ICC
         )
-    print(f"已保存至 {target}", flush=True)
+    print(f"Saved results to {target}", flush=True)

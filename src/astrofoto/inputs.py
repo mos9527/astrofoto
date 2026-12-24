@@ -34,7 +34,9 @@ def metadata(path: Path) -> Exposure:
                 round(aperture[0] / aperture[1], 1),
             )
     except (KeyError, IndexError, TypeError, ValueError, ZeroDivisionError) as e:
-        raise ValueError(f"{path.name} 的 EXIF 无法读取，请检查焦距、ISO、快门和光圈") from e
+        raise ValueError(
+            f"Cannot read EXIF from {path.name}. Check focal length, ISO, shutter and aperture"
+        ) from e
 
 
 def batches(folder: Path, groups: str | None = None) -> list[list[Path]]:
@@ -46,10 +48,11 @@ def batches(folder: Path, groups: str | None = None) -> list[list[Path]]:
     if not groups:
         if not 3 <= len(files) <= 64:
             raise ValueError(
-                f"目录内找到 {len(files)} 张 ARW，请用 --groups 选择每组 3 至 64 张照片"
+                f"Found {len(files)} ARW files. Each group needs 3 to 64 frames. "
+                "Use --groups to select a range from a larger folder"
             )
         if len({p.stem.casefold() for p in files}) != len(files):
-            raise ValueError("文件名存在忽略大小写后的重名，请先分组")
+            raise ValueError("Duplicate ARW names ignoring case. Put them in separate folders")
         return [files]
     numbered = {}
     for path in files:
@@ -61,19 +64,21 @@ def batches(folder: Path, groups: str | None = None) -> list[list[Path]]:
     for part in groups.split(","):
         match = re.fullmatch(r"\s*(\d{1,5})\s*-\s*(\d{1,5})\s*", part)
         if not match:
-            raise ValueError(f"编号段 {part!r} 无效，示例 100-112,120-139")
+            raise ValueError(f"Invalid frame range {part!r}. Use ranges like 100-112,120-139")
         lo, hi = map(int, match.groups())
         if not 3 <= hi - lo + 1 <= 64:
-            raise ValueError(f"{part} 应按升序选择 3 至 64 张照片")
+            raise ValueError(f"Range {part} must cover 3 to 64 frames in ascending order")
         selected = []
         for number in range(lo, hi + 1):
             options = numbered.get(number, [])
             if not options:
-                raise ValueError(f"目录缺少编号 {number:05d} 的 ARW")
+                raise ValueError(f"Missing ARW file for frame {number:05d}")
             if len(options) > 1:
-                raise ValueError(f"编号 {number:05d} 对应多个文件，请分开存放")
+                raise ValueError(
+                    f"Multiple files match frame {number:05d}. Put them in separate folders"
+                )
             if number in seen:
-                raise ValueError(f"编号段重复包含 {number:05d}")
+                raise ValueError(f"Frame {number:05d} appears in more than one range")
             seen.add(number)
             selected.append(options[0])
         result.append(selected)
@@ -88,7 +93,10 @@ def plan(folder: Path, groups: str | None = None) -> list[Batch]:
         settings = metadata(paths[0])
         for path in paths[1:]:
             if metadata(path) != settings:
-                raise ValueError(f"{path.name} 与 {paths[0].name} 的焦距或曝光参数不同，请分组")
+                raise ValueError(
+                    f"{path.name} and {paths[0].name} differ in focal length or exposure. "
+                    "Put them in separate groups"
+                )
         name = f"{settings[0]:g}mm"
         if name in used:
             name += f"_{paths[0].stem}"

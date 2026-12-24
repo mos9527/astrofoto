@@ -22,7 +22,7 @@ def find_darktable(explicit: Path | None = None) -> str:
         )
     )
     if not Path(dt).is_file():
-        raise FileNotFoundError("找不到 darktable-cli，请用 --darktable 指定其可执行文件路径")
+        raise FileNotFoundError("Cannot find darktable-cli. Use --darktable to specify its path")
     return str(Path(dt).resolve())
 
 
@@ -51,7 +51,7 @@ def decode(paths: Sequence[Path], root: Path, exe: str | Path) -> list[Path]:
             (tmp / name).mkdir()
         for path, _ in missing:
             shutil.copyfile(path, tmp / "src" / path.name)
-        print(f"darktable 正在将 {len(missing)} 张 ARW 显影为 16 位 sRGB TIFF", flush=True)
+        print(f"Developing {len(missing)} ARWs as 16-bit sRGB TIFFs with darktable", flush=True)
         # Relative paths avoid darktable's Windows backslash expansion.
         cmd = [
             exe,
@@ -85,7 +85,7 @@ def decode(paths: Sequence[Path], root: Path, exe: str | Path) -> list[Path]:
         for src, target in missing:
             f = files.get(src.stem.upper())
             if f is None:
-                raise ValueError(f"darktable 未导出 {src.name}")
+                raise ValueError(f"darktable did not export {src.name}")
             with tif.TiffFile(f) as t:
                 p = t.pages[0]
                 if p.dtype != np.uint16 or p.samplesperpixel != 3 or p.compression != 1:

@@ -11,14 +11,14 @@ import numpy as np
 import tifffile as tif
 
 from astrofoto import cli, imaging, inputs, raw
-from astrofoto.stack import alignment, combine, render, report
+from astrofoto.moonstack import alignment, combine, render, report
 
 
 class InputTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.folder = Path(tmp.name) / "连拍"
+        self.folder = Path(tmp.name) / "Burst ☾"
         self.folder.mkdir()
         for n in range(1, 7):
             (self.folder / f"DSC{n:05d}.arw").touch()
@@ -48,9 +48,10 @@ class InputTests(unittest.TestCase):
     @patch.object(inputs, "metadata", return_value=(500, 800, 800, 6.7))
     def test_dry_run_skips_decoder_and_writes_nothing(self, _):
         out = self.folder.parent / "new"
-        with patch.object(raw, "find_darktable") as dt, redirect_stdout(io.StringIO()):
-            cli.main(["stack", "--input", str(self.folder), "--out", str(out), "--dry-run"])
+        with patch.object(raw, "find_darktable") as dt, redirect_stdout(io.StringIO()) as log:
+            cli.main(["moonstack", "--input", str(self.folder), "--out", str(out), "--dry-run"])
             dt.assert_not_called()
+        self.assertIn("6 frames", log.getvalue())
         self.assertFalse(out.exists())
         jobs = inputs.plan(self.folder, "1-3,4-6")
         self.assertEqual([job[2] for job in jobs], ["500mm", "500mm_DSC00004"])
@@ -63,7 +64,7 @@ class InputTests(unittest.TestCase):
                 redirect_stderr(io.StringIO()),
                 self.assertRaises(SystemExit) as ctx,
             ):
-                cli.main(["stack", "--input", str(self.folder), "--out", str(path)])
+                cli.main(["moonstack", "--input", str(self.folder), "--out", str(path)])
             self.assertEqual(ctx.exception.code, 2)
         self.assertFalse((self.folder / "new").exists())
 
@@ -77,7 +78,7 @@ class ProcessingTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "blank.tif"
             imaging.write16(path, np.zeros((640, 640, 3), imaging.F))
-            with self.assertRaisesRegex(ValueError, "月盘"):
+            with self.assertRaisesRegex(ValueError, "lunar disc"):
                 alignment.disc(path)
 
     def test_subpixel_shift(self):

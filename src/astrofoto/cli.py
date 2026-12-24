@@ -4,16 +4,16 @@ import argparse
 from collections.abc import Sequence
 
 from . import __version__
-from .stack import command as stack
+from .moonstack import command as moonstack
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="astrofoto", description="天文摄影处理工具", allow_abbrev=False
+        prog="astrofoto", description="Tools for astrophotography", allow_abbrev=False
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
-    commands = parser.add_subparsers(title="命令", dest="command", required=True)
-    stack.register(commands)
+    commands = parser.add_subparsers(title="commands", dest="command", required=True)
+    moonstack.register(commands)
     return parser
 
 
